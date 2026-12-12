@@ -1,13 +1,15 @@
-# Java / Maven build files
-**/target/
-*.jar
-
-# Node.js
+# Dependencies
 **/node_modules/
+node_modules/
 
-# Environment variables
+# Environment files
 .env
 .env.*
+!.env.example
+
+# Java build files
+**/target/
+*.jar
 
 # Generated websites
 **/generated-sites/
