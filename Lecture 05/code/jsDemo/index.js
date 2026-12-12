@@ -279,7 +279,11 @@ export async function complete(
   message,
 ) {
   history.push({ role: "user", content: message });
+
   const messages = [{ role: "system", content: systemPrompt }, ...history];
+
+  let emptyRetries = 0;
+  let lastCreatedDirectory = null;
 
   while (true) {
     const completion = await openai.chat.completions.create({
@@ -288,24 +292,64 @@ export async function complete(
       tools,
       max_tokens: 2048,
     });
+
     const reply = completion.choices[0].message;
+
     console.log("\nAI Response:", reply.content);
     console.log(
       "Tool Calls:",
       reply.tool_calls?.map((call) => call.function.name),
     );
+    console.log("Finish Reason:", completion.choices[0].finish_reason);
+
+    // If AI stops without calling tools
     if (!reply.tool_calls?.length) {
-      history.push({ role: "assistant", content: reply.content });
-      return reply.content;
+      if (reply.content === null && emptyRetries < 3) {
+        emptyRetries++;
+
+        console.log("AI stopped prematurely. Asking it to continue...");
+
+        messages.push({
+          role: "user",
+          content: `Your previous response was empty.
+
+You have not completed the website generation task.
+You have created the directory: ${lastCreatedDirectory}.
+
+You MUST continue by using writeFile to create:
+1. ${lastCreatedDirectory}/index.html
+2. ${lastCreatedDirectory}/style.css
+
+Create actual working website code inside these files.
+Do not stop until the files are created.`,
+        });
+
+        continue;
+      }
+
+      history.push({
+        role: "assistant",
+        content: reply.content ?? "",
+      });
+
+      return reply.content ?? "AI stopped without completing the task.";
     }
 
+    // Process tool calls
     messages.push(reply);
-    for (const call of reply.tool_calls) {
-      console.log("Executing:", call.function.name);
 
-      const result = await functions[call.function.name](
-        JSON.parse(call.function.arguments),
-      );
+    for (const call of reply.tool_calls) {
+      const functionName = call.function.name;
+      const args = JSON.parse(call.function.arguments);
+
+      console.log("Executing:", functionName);
+      console.log("Arguments:", args);
+
+      if (functionName === "createDirectory") {
+        lastCreatedDirectory = args.path;
+      }
+
+      const result = await functions[functionName](args);
 
       console.log("Tool Result:", result);
 
