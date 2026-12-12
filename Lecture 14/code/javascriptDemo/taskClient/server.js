@@ -2,8 +2,8 @@ import "dotenv/config";
 import express from "express";
 import { Agent, MCPServerStreamableHttp, run } from "@openai/agents";
 
-if (!process.env.OPENAI_API_KEY) {
-  throw new Error("Set OPENAI_API_KEY in the .env file");
+if (!process.env.OPENAI_API_KEY && !process.env.OPENROUTER_API_KEY) {
+  throw new Error("Set OPENAI_API_KEY or OPENROUTER_API_KEY in the .env file");
 }
 
 const mcpServer = new MCPServerStreamableHttp({

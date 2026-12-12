@@ -5,7 +5,10 @@ import MeetingDetails from "./MeetingDetails.js";
 
 class MeetingService {
   constructor() {
-    this.openai = new OpenAI();
+    this.openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+      baseURL: process.env.OPENAI_BASE_URL,
+    });
   }
 
   async schedule(message) {
@@ -18,7 +21,7 @@ class MeetingService {
       Rules:
 
       - Convert relative dates like today and tomorrow
-        into yyyy-MM-dd format.
+        into yyyy-mm-dd format.
 
       - Convert time into 24-hour HH:mm format.
 
@@ -32,7 +35,7 @@ class MeetingService {
     `;
 
     const response = await this.openai.responses.parse({
-      model: "gpt-4o-mini",
+      model: process.env.OPENAI_MODEL || "google/gemini-2.0-flash-001",
       input: [
         { role: "system", content: systemPrompt },
         { role: "user", content: message },

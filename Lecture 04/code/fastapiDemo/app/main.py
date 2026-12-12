@@ -5,7 +5,10 @@ from fastapi import Body, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from openai import AsyncOpenAI
+from dotenv import load_dotenv
 
+
+load_dotenv()
 
 SYSTEM_PROMPT = """\
 You are a customer-support executive for our
@@ -33,7 +36,7 @@ app.add_middleware(
 )
 
 client = AsyncOpenAI()
-model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+model = os.getenv("OPENAI_MODEL", "google/gemini-2.0-flash-001")
 history: list[dict[str, str]] = []
 history_lock = asyncio.Lock()
 

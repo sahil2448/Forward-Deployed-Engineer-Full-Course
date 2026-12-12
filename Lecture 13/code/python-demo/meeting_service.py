@@ -1,13 +1,20 @@
 from datetime import date
 
 from openai import OpenAI
+import os
 
 from meeting_details import MeetingDetails
+from dotenv import load_dotenv
 
+
+load_dotenv()
 
 class MeetingService:
     def __init__(self):
-        self.client = OpenAI()
+        self.client = OpenAI(
+          api_key=os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY"),
+          base_url=os.getenv("OPENAI_BASE_URL"),
+        )
 
     def schedule(self, message: str) -> MeetingDetails:
         system_prompt = f"""
@@ -32,7 +39,7 @@ class MeetingService:
         """
 
         response = self.client.responses.parse(
-            model="gpt-4o-mini",
+            model=os.getenv("OPENAI_MODEL") or "google/gemini-2.0-flash-001",
             input=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": message},

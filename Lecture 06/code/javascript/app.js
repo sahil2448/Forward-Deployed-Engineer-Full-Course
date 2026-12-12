@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { ChatController } from "./ChatController.js";
 import { ChatService } from "./ChatService.js";
 

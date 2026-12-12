@@ -1,5 +1,9 @@
 from openai import AsyncOpenAI
+import os
+from dotenv import load_dotenv
 
+
+load_dotenv()
 
 class ChatService:
     SYSTEM_PROMPT = """
@@ -7,7 +11,10 @@ class ChatService:
     """
 
     def __init__(self):
-        self.chat_client = AsyncOpenAI()
+        self.chat_client = AsyncOpenAI(
+          api_key=os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY"),
+          base_url=os.getenv("OPENAI_BASE_URL"),
+        )
         self.history = []
 
     async def chat(self, message):
@@ -18,7 +25,7 @@ class ChatService:
 
         # SYSTEM + Conversation History
         response = await self.chat_client.responses.create(
-            model="gpt-4o-mini",
+            model=os.getenv("OPENAI_MODEL"),
             instructions=self.SYSTEM_PROMPT,
             input=self.history,
             stream=True,

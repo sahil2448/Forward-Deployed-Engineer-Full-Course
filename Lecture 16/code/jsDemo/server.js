@@ -11,8 +11,8 @@ if (!process.env.OPENAI_API_KEY) {
   process.exit(1);
 }
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 60000, maxRetries: 0 });
-const chatService = new ChatService(client, process.env.OPENAI_MODEL || 'gpt-4o-mini');
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, baseURL: process.env.OPENAI_BASE_URL, timeout: 60000, maxRetries: 0 });
+const chatService = new ChatService(client, process.env.OPENAI_MODEL || 'google/gemini-2.0-flash-001');
 const port = Number(process.env.PORT || 8080);
 createApp(chatService).listen(port, '127.0.0.1', () => {
   console.log(`Vision Chat is running at http://localhost:${port}`);

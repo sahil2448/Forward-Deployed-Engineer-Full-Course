@@ -2,7 +2,10 @@ import OpenAI from "openai";
 
 export class ChatService {
     constructor() {
-        this.chatClient = new OpenAI();
+        this.chatClient = new OpenAI({
+          apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+          baseURL: process.env.OPENAI_BASE_URL,
+        });
         this.history = [];
     }
 
@@ -18,7 +21,7 @@ export class ChatService {
 
         // SYSTEM + Conversation History
         const response = await this.chatClient.responses.create({
-            model: "gpt-4o-mini",
+            model: process.env.OPENAI_MODEL,
             instructions: ChatService.SYSTEM_PROMPT,
             input: this.history,
             stream: true,

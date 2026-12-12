@@ -28,7 +28,7 @@ test('frontend, text/image chat, history, reset, validation and provider failure
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /text\/plain/);
     assert.equal(await response.text(), 'Test reply');
-    assert.equal(requests[0].model, 'gpt-4o-mini');
+    assert.equal(requests[0].model, process.env.OPENAI_MODEL || 'google/gemini-2.0-flash-001');
     assert.equal(requests[0].temperature, 0.4);
     assert.equal(requests[0].messages[0].role, 'system');
     response = await send('Describe it', new Blob(['image bytes'], { type: 'image/png' }));

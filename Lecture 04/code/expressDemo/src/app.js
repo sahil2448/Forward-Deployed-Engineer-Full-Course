@@ -18,8 +18,11 @@ order tracking status query or company policy query.
 `;
 
 const app = express();
-const client = new OpenAI();
-const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+const client = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL,
+});
+const model = process.env.OPENAI_MODEL ?? "google/gemini-2.0-flash-001";
 const history = [];
 
 // Serialize history operations so simultaneous requests cannot interleave turns.

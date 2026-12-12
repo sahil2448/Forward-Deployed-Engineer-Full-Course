@@ -1,8 +1,11 @@
 import OpenAI from "openai";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 
-const openai = new OpenAI();
-const model = process.env.OPENAI_MODEL || "gpt-5.4-mini";
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+  baseURL: process.env.OPENAI_BASE_URL,
+});
+const model = process.env.OPENAI_MODEL || "google/gemini-2.0-flash-001";
 const mcpUrl = process.env.MCP_SERVER_URL || "http://127.0.0.1:8081/mcp";
 
 const mcpClient = new Client({ name: "task-client", version: "1.0.0" });

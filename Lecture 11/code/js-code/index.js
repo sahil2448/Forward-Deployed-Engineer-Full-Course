@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -17,22 +18,23 @@ const KNOWLEDGE_DIR = path.resolve(
 );
 const INDEX_NAME = process.env.PINECONE_INDEX_NAME ?? "shop-support";
 const NAMESPACE = process.env.PINECONE_NAMESPACE ?? "policies";
-const EMBEDDING_MODEL = "text-embedding-3-small";
+const EMBEDDING_MODEL = process.env.OPENAI_EMBEDDING_MODEL ?? "text-embedding-3-small";
 const EMBEDDING_DIMENSIONS = 1024;
-const CHAT_MODEL = "gpt-5-mini";
+const CHAT_MODEL = process.env.OPENAI_MODEL;
 const CHUNK_SIZE = 300;
 const TOP_K = 4;
 
-function requireKey(name, fallbackName) {
-  const value = process.env[name] ?? process.env[fallbackName];
+function requireKey(name, ...fallbackNames) {
+  const value = process.env[name] ?? fallbackNames.find(fn => process.env[fn]);
   if (!value) {
-    throw new Error(`Set ${name} (or ${fallbackName}) before running the program.`);
+    throw new Error(`Set ${name} (or ${[...fallbackNames].join(", ")}) before running the program.`);
   }
   return value;
 }
 
 const openai = new OpenAI({
-  apiKey: requireKey("OPENAI_API_KEY", "OWN_KEY"),
+  apiKey: requireKey("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OWN_KEY"),
+  baseURL: process.env.OPENAI_BASE_URL,
 });
 const pinecone = new Pinecone({
   apiKey: requireKey("PINECONE_API_KEY", "OWN_KEY"),

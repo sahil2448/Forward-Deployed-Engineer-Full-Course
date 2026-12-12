@@ -1,9 +1,9 @@
 export class ChatClient {
-  constructor({ apiKey = process.env.OPENAI_API_KEY,
-    model = process.env.OPENAI_CHAT_MODEL ?? 'gpt-4o-mini',
+  constructor({ apiKey = process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+    model = process.env.OPENAI_CHAT_MODEL ?? process.env.OPENAI_MODEL ?? 'google/gemini-2.0-flash-001',
     embeddingModel = process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small',
-    baseUrl = 'https://api.openai.com/v1' } = {}) {
-    if (!apiKey) throw new Error('Set OPENAI_API_KEY before starting the application');
+    baseUrl = process.env.OPENAI_BASE_URL ?? 'https://openrouter.ai/api/v1' } = {}) {
+    if (!apiKey) throw new Error('Set OPENAI_API_KEY or OPENROUTER_API_KEY before starting the application');
     Object.assign(this, { apiKey, model, embeddingModel, baseUrl });
   }
   async post(path, body) {

@@ -1,3 +1,4 @@
+import "dotenv/config";
 import MeetingService from "./MeetingService.js";
 
 const meetingService = new MeetingService();

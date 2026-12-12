@@ -5,9 +5,15 @@ from typing import Any
 from mcp import Client
 from mcp.types import TextContent, TextResourceContents
 from openai import AsyncOpenAI
+from dotenv import load_dotenv
 
-openai = AsyncOpenAI()
-model = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
+load_dotenv()
+
+openai = AsyncOpenAI(
+    api_key=os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY"),
+    base_url=os.getenv("OPENAI_BASE_URL"),
+)
+model = os.getenv("OPENAI_MODEL", "google/gemini-2.0-flash-001")
 mcp_url = os.getenv("MCP_SERVER_URL", "http://127.0.0.1:8081/mcp")
 
 

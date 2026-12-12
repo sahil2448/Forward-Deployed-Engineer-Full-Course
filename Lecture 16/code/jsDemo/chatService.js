@@ -2,7 +2,7 @@ const SYSTEM_PROMPT = 'You are a helpful AI assistant. Answer questions clearly 
 
 // Like the Spring singleton service, history is shared and kept in memory.
 export class ChatService {
-  constructor(client, model = 'gpt-4o-mini') {
+  constructor(client, model = process.env.OPENAI_MODEL || 'google/gemini-2.0-flash-001') {
     this.client = client;
     this.model = model;
     this.history = [];

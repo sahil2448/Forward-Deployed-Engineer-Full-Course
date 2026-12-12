@@ -1,10 +1,11 @@
 import OpenAI from "openai";
 
-const DEFAULT_MODEL = "gpt-5.6-luna";
-
 export function createSummarizeService({
-  client = new OpenAI(),
-  model = process.env.OPENAI_MODEL || DEFAULT_MODEL,
+  client = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+    baseURL: process.env.OPENAI_BASE_URL,
+  }),
+  model = process.env.OPENAI_MODEL,
 } = {}) {
   return {
     async summarize(ticket) {

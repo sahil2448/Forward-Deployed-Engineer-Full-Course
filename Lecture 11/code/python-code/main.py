@@ -7,7 +7,10 @@ import tiktoken
 from openai import OpenAI
 from pinecone import Pinecone
 from pypdf import PdfReader
+from dotenv import load_dotenv
 
+
+load_dotenv()
 
 KNOWLEDGE_DIR = (
     Path(__file__).resolve().parent.parent
@@ -19,23 +22,28 @@ KNOWLEDGE_DIR = (
 )
 INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "shop-support")
 NAMESPACE = os.getenv("PINECONE_NAMESPACE", "policies")
-EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_MODEL = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
 EMBEDDING_DIMENSIONS = 1024
-CHAT_MODEL = "gpt-5-mini"
+CHAT_MODEL = os.getenv("OPENAI_MODEL")
 CHUNK_SIZE = 300
 TOP_K = 4
 
 
-def require_key(name: str, fallback_name: str) -> str:
-    value = os.getenv(name) or os.getenv(fallback_name)
+def require_key(name: str, *fallback_names: str) -> str:
+    value = os.getenv(name)
+    if not value:
+        for fname in fallback_names:
+            value = os.getenv(fname)
+            if value:
+                break
     if not value:
         raise RuntimeError(
-            f"Set {name} (or {fallback_name}) before running the program."
+            f"Set {name} (or any of {fallback_names}) before running the program."
         )
     return value
 
 
-openai_client = OpenAI(api_key=require_key("OPENAI_API_KEY", "OWN_KEY"))
+openai_client = OpenAI(api_key=require_key("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OWN_KEY"), base_url=os.getenv("OPENAI_BASE_URL"))
 pinecone_client = Pinecone(api_key=require_key("PINECONE_API_KEY", "OWN_KEY"))
 pinecone_index = pinecone_client.Index(INDEX_NAME)
 tokenizer = tiktoken.get_encoding("cl100k_base")
