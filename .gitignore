@@ -1,0 +1,13 @@
+# Java / Maven build files
+**/target/
+*.jar
+
+# Node.js
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+
+# Generated websites
+**/generated-sites/
