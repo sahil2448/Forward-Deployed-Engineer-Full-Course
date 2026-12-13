@@ -1,39 +1,40 @@
 import OpenAI from "openai";
 
 export class ChatService {
-    constructor() {
-        this.chatClient = new OpenAI({
-          apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
-          baseURL: process.env.OPENAI_BASE_URL,
-        });
-        this.history = [];
-    }
+  constructor() {
+    this.chatClient = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY || process.env.OPENROUTER_API_KEY,
+      baseURL: process.env.OPENAI_BASE_URL,
+    });
+    this.history = [];
+  }
 
-    static SYSTEM_PROMPT = `
+  static SYSTEM_PROMPT = `
         You are a funny AI chatbot. You reply everything sarcastically.
     `;
 
-    async *chat(message) {
-        // USER role
-        this.history.push({ role: "user", content: message });
+  async *chat(message) {
+    // USER role
+    this.history.push({ role: "user", content: message });
 
-        let fullResponse = "";
+    let fullResponse = "";
 
-        // SYSTEM + Conversation History
-        const response = await this.chatClient.responses.create({
-            model: process.env.OPENAI_MODEL,
-            instructions: ChatService.SYSTEM_PROMPT,
-            input: this.history,
-            stream: true,
-        });
+    // SYSTEM + Conversation History
+    const response = await this.chatClient.responses.create({
+      model: process.env.OPENAI_MODEL,
+      instructions: ChatService.SYSTEM_PROMPT,
+      input: this.history,
+      max_output_tokens: 500,
+      stream: true,
+    });
 
-        for await (const event of response) {
-            if (event.type === "response.output_text.delta") {
-                fullResponse += event.delta;
-                yield event.delta;
-            }
-        }
-
-        this.history.push({ role: "assistant", content: fullResponse });
+    for await (const event of response) {
+      if (event.type === "response.output_text.delta") {
+        fullResponse += event.delta;
+        yield event.delta;
+      }
     }
+
+    this.history.push({ role: "assistant", content: fullResponse });
+  }
 }
