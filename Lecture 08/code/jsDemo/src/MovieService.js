@@ -12,10 +12,7 @@ class MovieService {
   }
 
   initializeMovies() {
-    const resource = path.join(
-      __dirname,
-      "../../jsDemo/src/resources/movies.json",
-    );
+    const resource = path.join(__dirname, "resources", "movies.json");
 
     const inputStream = fs.readFileSync(resource, "utf8");
 
@@ -37,13 +34,7 @@ class MovieService {
       this.moviesEmbedding.push(movie);
     }
 
-    console.log(
-      this.moviesEmbedding.length + " movies loaded with embeddings.",
-    );
-
-    for (const movie of this.moviesEmbedding) {
-      console.log(movie.getEmbedding());
-    }
+    return this.moviesEmbedding.length;
   }
 
   search(query) {
@@ -72,6 +63,10 @@ class MovieService {
   }
 
   similarMovies(title) {
+    if (typeof title !== "string" || title.trim() === "") {
+      throw new Error("Movie title is required");
+    }
+
     const selectedMovie = this.findMovie(title);
     const matches = [];
 
