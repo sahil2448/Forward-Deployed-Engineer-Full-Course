@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090d18" />
+    <title>Movie Match Explorer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <p class="eyebrow">Semantic movie discovery</p>
+        <h1>Find your next movie.</h1>
+        <p class="subtitle">Describe a story, mood, or theme and match it with the collection.</p>
+      </header>
+
+      <section class="panel" aria-labelledby="search-title">
+        <div class="tabs" role="tablist" aria-label="Discovery mode">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-mode="search">Search by story</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-mode="similar">Find similar</button>
+        </div>
+
+        <form id="search-form">
+          <label id="search-title" for="query">What are you in the mood for?</label>
+          <div class="search-row">
+            <input id="query" name="query" type="text" autocomplete="off" placeholder="Try: astronauts surviving in space" />
+            <button id="submit-button" type="submit">Discover</button>
+          </div>
+          <datalist id="movie-titles"></datalist>
+        </form>
+
+        <div id="status" class="status" aria-live="polite"></div>
+        <div id="results" class="results"></div>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
